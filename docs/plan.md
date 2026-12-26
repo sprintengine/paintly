@@ -102,12 +102,16 @@ Accounts, saving to the cloud, sharing, and recipes for mixing particular paints
 | Match paint with the camera | Automatic brightness makes readings drift | Use white paper as a reference |
 | Paint the lightest layer first | This depends on the paint | Offer both orders |
 
+## Decided
+
+- **Watercolour comes first, and the app should work for every paint.** The
+  layers start in the lightest-first order. The concern was that this order does
+  not suit oil and acrylic, so the painter can switch to darkest first.
+- **1 is the lightest value.** The concern was that some painters count the other
+  way. We start with this and change it if it feels wrong in use.
+
 ## Still to decide
 
-1. Which paint comes first: watercolour, acrylic or oil? This sets the default
-   order. Until we know, it is lightest first.
-2. Is a web app fine, with the stages in this order?
-3. Does 1 mean the lightest value or the darkest? Painters use both. Until we
-   know, 1 is the lightest.
-4. Where is the app hosted? The live camera needs a secure (HTTPS) address.
+1. Is a web app fine, with the stages in this order?
+2. Where is the app hosted? The live camera needs a secure (HTTPS) address.
    Hosting is not needed until someone else tries the app.
