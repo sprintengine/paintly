@@ -1,6 +1,6 @@
 # Plan for Paintly
 
-Status: proposed. Nothing is built yet.
+Status: agreed. Stage 1 is being built first.
 
 ## What it is for
 
@@ -109,9 +109,11 @@ Accounts, saving to the cloud, sharing, and recipes for mixing particular paints
   not suit oil and acrylic, so the painter can switch to darkest first.
 - **1 is the lightest value.** The concern was that some painters count the other
   way. We start with this and change it if it feels wrong in use.
+- **It is a web app, and photos come first.** The concern was that a browser has
+  less control over the camera, which could make paint matching less accurate.
+  The experiment in stage 2 tests that before the matching is built.
 
 ## Still to decide
 
-1. Is a web app fine, with the stages in this order?
-2. Where is the app hosted? The live camera needs a secure (HTTPS) address.
-   Hosting is not needed until someone else tries the app.
+Where is the app hosted? The live camera needs a secure (HTTPS) address. Hosting
+is not needed until someone else tries the app.
