@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#dededc" />
+    <title>Paintly</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 1'><path fill='%23eee' d='M0 0h1v1H0z'/><path fill='%23888' d='M1 0h1v1H1z'/><path d='M2 0h1v1H2z'/></svg>" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main id="start">
+      <h1>Paintly</h1>
+      <p>See the lights and darks in a photo, and paint them layer by layer.</p>
+      <label class="pick">Take a photo<input type="file" accept="image/*" capture="environment" /></label>
+      <label class="pick quiet">Choose a photo<input type="file" accept="image/*" /></label>
+      <p id="problem" role="alert"></p>
+    </main>
+
+    <main id="work" hidden>
+      <header>
+        <div id="views" role="group" aria-label="View">
+          <button data-view="photo">Photo</button>
+          <button data-view="values">Values</button>
+          <button data-view="layers">Layers</button>
+        </div>
+        <button id="again">New photo</button>
+      </header>
+      <div id="stage">
+        <canvas id="picture"></canvas>
+        <output id="probe" hidden></output>
+      </div>
+      <footer>
+        <div id="steps">
+          <p id="todo" aria-live="polite"></p>
+          <button id="order"></button>
+        </div>
+        <div id="scale">
+          <button id="fewer" aria-label="Use fewer values">−</button>
+          <div id="swatches" role="group" aria-label="Values"></div>
+          <button id="more" aria-label="Use more values">+</button>
+        </div>
+      </footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

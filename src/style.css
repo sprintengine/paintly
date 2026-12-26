@@ -1,0 +1,225 @@
+/* Everything around the picture is a neutral gray, because a coloured
+   surround changes how light or dark the picture looks. */
+:root {
+  --surround: #dededc;
+  --raised: #f3f3f1;
+  --ink: #1d1d1c;
+  --quiet: #5a5a57;
+  --accent: #14609a;
+  font: 17px/1.4 system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--surround);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+button,
+.pick {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  min-height: 44px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+:is(button, .pick):is(:focus-visible, :focus-within:has(:focus-visible)) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#start {
+  justify-content: center;
+  align-items: stretch;
+  gap: 12px;
+  width: min(100%, 24rem);
+  margin: auto;
+  padding: 24px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 2.5rem;
+  letter-spacing: -0.03em;
+}
+
+#start p {
+  margin: 0 0 16px;
+}
+
+.pick {
+  display: grid;
+  place-items: center;
+  min-height: 56px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: var(--raised);
+  font-weight: 600;
+}
+
+.pick.quiet {
+  background: var(--raised);
+  color: var(--ink);
+}
+
+.pick input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+}
+
+#views {
+  display: flex;
+}
+
+#views button {
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--quiet);
+}
+
+#views [aria-pressed='true'] {
+  background: var(--raised);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+#again,
+#order {
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+#stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+#picture {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+#probe {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  /* The bubble sits above the finger, and its point marks the spot. */
+  --turn: 45deg;
+  transform: translate(-50%, calc(-100% - 11px)) rotate(var(--turn));
+  border: 3px solid #fff;
+  border-radius: 50% 50% 0 50%;
+  box-shadow: 0 0 0 1px #0006;
+  font-size: 1.4rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+/* Near a side of the screen, the bubble leans inwards so that it stays visible. */
+#probe.left {
+  --turn: 90deg;
+  transform: translate(0, -100%) rotate(var(--turn));
+}
+
+#probe.right {
+  --turn: 0deg;
+  transform: translate(-100%, -100%);
+}
+
+#probe span {
+  transform: rotate(calc(-1 * var(--turn)));
+}
+
+footer {
+  width: min(100%, 40rem);
+  margin: 0 auto;
+  padding: 8px 12px 12px;
+}
+
+#steps {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 52px;
+  line-height: 1.25;
+}
+
+#todo {
+  margin: 0;
+}
+
+#scale {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+#scale > button {
+  flex: none;
+  width: 44px;
+  font-size: 1.6rem;
+}
+
+#scale > button:disabled {
+  opacity: 0.3;
+}
+
+#swatches {
+  flex: 1;
+  display: flex;
+  gap: 2px;
+}
+
+#swatches button {
+  flex: 1;
+  padding: 0;
+  height: 52px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+#swatches button:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+#swatches [aria-pressed='true'] {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+  z-index: 1;
+}
