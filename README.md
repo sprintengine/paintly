@@ -20,6 +20,8 @@ npm run dev
 npm test
 ```
 
+`npm run deploy` publishes the app to Cloudflare, and needs a Cloudflare sign-in.
+
 ## The brand
 
 The letters of the name step from a light value to a dark one, and the full stop

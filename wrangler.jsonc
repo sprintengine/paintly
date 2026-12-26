@@ -1,0 +1,6 @@
+// Cloudflare serves the built files as they are. There is no server code.
+{
+  "name": "paintly",
+  "compatibility_date": "2026-12-17",
+  "assets": { "directory": "./dist" }
+}
