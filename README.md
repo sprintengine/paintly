@@ -19,3 +19,10 @@ npm install
 npm run dev
 npm test
 ```
+
+## The brand
+
+The letters of the name step from a light value to a dark one, and the full stop
+is a drop of paint. The name is drawn from Figtree Black, which has the SIL Open
+Font License. The colours stay on the logo, the icon and the start screen, so
+that the screens for painting are neutral.

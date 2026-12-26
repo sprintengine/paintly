@@ -1,5 +1,6 @@
-/* Everything around the picture is a neutral gray, because a coloured
-   surround changes how light or dark the picture looks. */
+/* The brand colours stay on the start screen. Everything around the picture is
+   a neutral gray, because a coloured surround changes how light or dark the
+   picture looks. */
 :root {
   --surround: #dededc;
   --raised: #f3f3f1;
@@ -13,6 +14,10 @@
 
 * {
   box-sizing: border-box;
+}
+
+html:has(#start:not([hidden])) {
+  background: #fdf9f5;
 }
 
 [hidden] {
@@ -57,9 +62,12 @@ button,
 }
 
 h1 {
-  margin: 0;
-  font-size: 2.5rem;
-  letter-spacing: -0.03em;
+  margin: 0 0 8px;
+}
+
+h1 img {
+  display: block;
+  width: 100%;
 }
 
 #start p {
@@ -71,14 +79,14 @@ h1 {
   place-items: center;
   min-height: 56px;
   border-radius: 14px;
-  background: var(--ink);
-  color: var(--raised);
+  background: #291a37;
+  color: #fdf9f5;
   font-weight: 600;
 }
 
 .pick.quiet {
-  background: var(--raised);
-  color: var(--ink);
+  background: #efe7e4;
+  color: #291a37;
 }
 
 .pick input {
