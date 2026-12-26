@@ -139,7 +139,8 @@ header {
   width: 52px;
   height: 52px;
   /* The bubble sits above the finger, and its point marks the spot. */
-  transform: translate(-50%, calc(-100% - 11px)) rotate(45deg);
+  --turn: 45deg;
+  transform: translate(-50%, calc(-100% - 11px)) rotate(var(--turn));
   border: 3px solid #fff;
   border-radius: 50% 50% 0 50%;
   box-shadow: 0 0 0 1px #0006;
@@ -148,8 +149,19 @@ header {
   pointer-events: none;
 }
 
+/* Near a side of the screen, the bubble leans inwards so that it stays visible. */
+#probe.left {
+  --turn: 90deg;
+  transform: translate(0, -100%) rotate(var(--turn));
+}
+
+#probe.right {
+  --turn: 0deg;
+  transform: translate(-100%, -100%);
+}
+
 #probe span {
-  transform: rotate(-45deg);
+  transform: rotate(calc(-1 * var(--turn)));
 }
 
 footer {

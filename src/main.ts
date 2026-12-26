@@ -198,7 +198,12 @@ canvas.onclick = (event) => {
   probe.style.background = `rgb(${gray} ${gray} ${gray})`
   probe.style.color = textOn(gray)
   const stage = $('stage').getBoundingClientRect()
-  probe.style.left = `${event.clientX - stage.left}px`
+  const across = event.clientX - stage.left
+  probe.className = across < 30 ? 'left' : across > stage.width - 30 ? 'right' : ''
+  probe.style.left = `${across}px`
   probe.style.top = `${event.clientY - stage.top}px`
   probe.hidden = false
 }
+
+// The picture moves when the phone is turned, so the bubble would mark the wrong spot.
+window.onresize = () => (probe.hidden = true)
