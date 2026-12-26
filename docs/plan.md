@@ -112,8 +112,6 @@ Accounts, saving to the cloud, sharing, and recipes for mixing particular paints
 - **It is a web app, and photos come first.** The concern was that a browser has
   less control over the camera, which could make paint matching less accurate.
   The experiment in stage 2 tests that before the matching is built.
-
-## Still to decide
-
-Where is the app hosted? The live camera needs a secure (HTTPS) address. Hosting
-is not needed until someone else tries the app.
+- **It is hosted on Cloudflare**, as plain files with no server code. The
+  alternative was GitHub Pages, which would have been just as simple. Both give
+  the secure (HTTPS) address that the live camera needs.
