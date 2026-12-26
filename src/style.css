@@ -53,6 +53,9 @@ button,
 }
 
 #start {
+  /* On its side, a phone is too short for everything, so this screen can scroll. */
+  height: auto;
+  min-height: 100dvh;
   justify-content: center;
   align-items: stretch;
   gap: 12px;
@@ -67,7 +70,8 @@ h1 {
 
 h1 img {
   display: block;
-  width: 100%;
+  max-width: 100%;
+  max-height: 22dvh;
 }
 
 #start p {
