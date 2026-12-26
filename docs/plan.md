@@ -1,6 +1,6 @@
 # Plan for Paintly
 
-Status: agreed. Stage 1 is being built first.
+Status: stage 1 is built. Stage 2 is next.
 
 ## What it is for
 
