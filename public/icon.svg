@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <clipPath id="drop"><path transform="translate(256 286) scale(1.42)" d="M0-160C10-105 100-65 100 20A100 100 0 0 1-100 20C-100-65-10-105 0-160Z"/></clipPath>
+  <path fill="#291A37" d="M0 0h512v512H0z"/>
+  <g clip-path="url(#drop)">
+    <path fill="#F6BE4A" d="M0 0h512v512H0z"/>
+    <path fill="#EE6A6A" d="M0 226c90-34 170-34 256-6s170 24 256-14v306H0z"/>
+    <path fill="#BE3F86" d="M0 310c90-34 170-34 256-6s170 24 256-14v222H0z"/>
+    <path fill="#7443A8" d="M0 390c90-34 170-34 256-6s170 24 256-14v142H0z"/>
+  </g>
+</svg>
