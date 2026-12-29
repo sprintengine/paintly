@@ -50,6 +50,14 @@ test.each(styles)('%s copes with a tiny photo', (style) => {
   expect(paint(guide, guide, style)).toHaveLength(24)
 })
 
+test('watercolour covers most of a long, thin photo', () => {
+  const guide = halves(1000, 100)
+  const data = paint(guide, guide, 'watercolour')
+  let bare = 0
+  for (let p = 0; p < data.length; p += 4) if (Math.min(data[p], data[p + 1], data[p + 2]) > 225) bare++
+  expect(bare / (data.length / 4)).toBeLessThan(0.3)
+})
+
 test('a print has 300 dots per inch on A3, and never too many pixels for a phone', () => {
   expect(printSize(1400, 933).width).toBe(4961)
   const square = printSize(1400, 1400)

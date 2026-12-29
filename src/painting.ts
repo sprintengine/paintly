@@ -577,6 +577,9 @@ const PAPER = [0.988, 0.98, 0.96]
 /** The bare paper around the painting, as a share of the longest side. */
 const MARGIN = 0.04
 
+/** The most bare paper that a panorama gets, as a share of its shortest side. */
+const MOST_MARGIN = 0.07
+
 /** The painting is made in strips, so that a print does not use up a phone's memory. */
 const STRIP = 400
 
@@ -698,7 +701,7 @@ function watercolour(guide: Picture, size: Size, progress: Progress): Uint8Clamp
         // A dry brush skips over the bumps in the paper.
         const skip = ease(0.66, 0.72, (tooth + 0.5) * 0.45 + dab[i] * 0.55) * ease(0.45, 0.85, light) * 0.6
 
-        const m = longest * MARGIN
+        const m = Math.min(longest * MARGIN, Math.min(w, h) * MOST_MARGIN)
         const rough = tooth * 0.12 + (blot[i] - 0.5) * 0.18
         const inside =
           rough +
