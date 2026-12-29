@@ -1076,6 +1076,19 @@ input.contrast {
 }
 
 @media (max-width: 370px) {
+  #studio header,
+  #studio header .row {
+    gap: 5px;
+  }
+
+  #modes button {
+    padding: 0 8px;
+  }
+
+  #to-home img {
+    height: 21px;
+  }
+
   #to-shop {
     padding: 0 10px;
   }
