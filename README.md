@@ -1,7 +1,9 @@
 # Paintly
 
 Paintly turns a photo into a painting, in oil, thick oil, palette knife or
-watercolour. The painting can be saved at A3 size, ready to print.
+watercolour. Sliders change the brush size, the messiness, the texture and the
+colours, and a style can be kept to use again. The painting can be saved at A3
+size, ready to print.
 
 It also helps painters to see values, which are how light or dark colours are.
 From the same photo, it shows:
@@ -15,8 +17,8 @@ The [plan](docs/plan.md) covers what comes next.
 
 ## Printing a painting
 
-"Save for printing" paints the picture again at 300 dots per inch for A3 paper,
-and saves it as a JPEG. To get it printed and posted, upload that file to
+"Save" then "To print" paints the picture again at about 300 dots per inch for A3
+paper, and saves it as a JPEG. To get it printed and posted, upload that file to
 [Prodigi's order form](https://www.prodigi.com/manual-order-form/).
 
 ## Running it
@@ -32,6 +34,9 @@ npm test
 ## The brand
 
 The letters of the name step from a light value to a dark one, and the full stop
-is a drop of paint. The name is drawn from Figtree Black, which has the SIL Open
-Font License. The colours stay on the logo, the icon and the start screen, so
-that the screens for painting are neutral.
+is a drop of paint. The name is drawn from Figtree Black, and the app is set in
+Figtree, which has the SIL Open Font License. The main button takes its colours
+from the middle of the name. The icons are from Lucide, which has the ISC License.
+
+The space around the picture is almost neutral, and it is plain gray in "Paint it
+yourself", because colour around a picture changes how light or dark it looks.

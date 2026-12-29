@@ -6,6 +6,34 @@
 
 export type Style = 'oil' | 'thick' | 'knife' | 'watercolour'
 
+/**
+ * How a person has adjusted the paint. Every value goes from 0 to 100, and 50
+ * leaves the paint as it comes.
+ */
+export interface Look {
+  /** From fine strokes to broad ones. */
+  stroke: number
+  /** From careful to wild. */
+  mess: number
+  /** How thick the paint is or, for watercolour, how rough the paper is. */
+  body: number
+  vibrancy: number
+  /** From cool to warm. */
+  warmth: number
+  light: number
+  contrast: number
+}
+
+export const PLAIN: Look = {
+  stroke: 50,
+  mess: 50,
+  body: 50,
+  vibrancy: 50,
+  warmth: 50,
+  light: 50,
+  contrast: 50,
+}
+
 export interface Size {
   width: number
   height: number
@@ -41,10 +69,51 @@ export function paint(
   guide: Picture,
   size: Size,
   style: Style,
+  look: Look = PLAIN,
   progress: Progress = () => {},
 ): Uint8ClampedArray<ArrayBuffer> {
-  if (style === 'watercolour') return watercolour(guide, size, progress)
-  return oil(guide, size, OILS[style], progress)
+  if (style === 'watercolour') return watercolour(guide, size, look, progress)
+  return oil(guide, size, OILS[style], look, progress)
+}
+
+/** Turns a setting from 0 to 100 into a multiplier, where 50 gives 1. */
+const times = (setting: number, most: number) => most ** ((setting - 50) / 50)
+
+/**
+ * Adjusts the colours of a finished painting. This is quick enough to follow a
+ * slider, because nothing has to be painted again.
+ */
+export function tint(from: Uint8ClampedArray, to: Uint8ClampedArray, look: Look) {
+  const saturation = look.vibrancy < 50 ? look.vibrancy / 50 : times(look.vibrancy, 2.2)
+  const warm = (look.warmth - 50) / 50
+  const gains = [1 + 0.16 * warm, 1 + 0.02 * warm, 1 - 0.2 * warm]
+  const gamma = times(look.light, 0.5)
+  const steep = (look.contrast - 50) / 50
+  // Each channel goes through a table, which also holds the light and the contrast.
+  const tables = gains.map((gain) =>
+    Float32Array.from({ length: 256 }, (_, i) => {
+      const v = clamp((i / 255) * gain) ** gamma
+      return 255 * (v + (ease(0, 1, v) - v) * steep * 1.4)
+    }),
+  )
+  const [red, green, blue] = tables
+  const plain = Float32Array.from({ length: 256 }, (_, i) => {
+    const v = (i / 255) ** gamma
+    return 255 * (v + (ease(0, 1, v) - v) * steep * 1.4)
+  })
+  // Bare paper and bright whites stay white when the colours change.
+  const white = Float32Array.from({ length: 256 }, (_, i) => ease(0.84, 0.94, i / 255))
+  for (let p = 0; p < from.length; p += 4) {
+    const r = red[from[p]]
+    const g = green[from[p + 1]]
+    const b = blue[from[p + 2]]
+    const l = 0.3 * r + 0.59 * g + 0.11 * b
+    const w = white[Math.min(from[p], from[p + 1], from[p + 2])]
+    to[p] = (l + (r - l) * saturation) * (1 - w) + plain[from[p]] * w
+    to[p + 1] = (l + (g - l) * saturation) * (1 - w) + plain[from[p + 1]] * w
+    to[p + 2] = (l + (b - l) * saturation) * (1 - w) + plain[from[p + 2]] * w
+    to[p + 3] = 255
+  }
 }
 
 // ---------- shared ----------
@@ -245,7 +314,7 @@ function bristleMap(random: () => number): Float32Array {
   return out
 }
 
-function oil(guide: Picture, size: Size, how: Oil, progress: Progress): Uint8ClampedArray<ArrayBuffer> {
+function oil(guide: Picture, size: Size, how: Oil, look: Look, progress: Progress): Uint8ClampedArray<ArrayBuffer> {
   const { width: gw, height: gh } = guide
   const { width: w, height: h } = size
   const { knife } = how
@@ -255,6 +324,9 @@ function oil(guide: Picture, size: Size, how: Oil, progress: Progress): Uint8Cla
   const photo = enliven(guide, how.saturation, 0.35)
   const gray = lumas(photo)
   const bristles = bristleMap(random)
+  const broad = times(look.stroke, 2.6)
+  const loose = times(look.mess, 2.6)
+  const wild = Math.max(0, look.mess - 50) / 50
 
   const out = new Uint8ClampedArray(w * h * 4)
   for (let p = 0; p < out.length; p += 4) {
@@ -274,7 +346,9 @@ function oil(guide: Picture, size: Size, how: Oil, progress: Progress): Uint8Cla
   let along = new Float32Array(0)
 
   how.layers.forEach((layer, number) => {
-    const radius = (layer.width * longest) / 2
+    const radius = (layer.width * broad * longest) / 2
+    // A brush that is finer than a pixel would only take time.
+    if (radius < 0.8) return
     const r = radius / scale
     const first = layer.tolerance === 0
     const colours = blur(photo, gw, gh, 3, r * 0.45)
@@ -314,6 +388,9 @@ function oil(guide: Picture, size: Size, how: Oil, progress: Progress): Uint8Cla
       return seen ? sum / seen : 0
     }
 
+    /** How far a messy stroke strays from the flow. */
+    let stray = 0
+
     /** Follows the flow from a point, and stops where the colour changes. */
     const walk = (sx: number, sy: number, sign: number, reach: number) => {
       const points: [number, number][] = []
@@ -324,7 +401,7 @@ function oil(guide: Picture, size: Size, how: Oil, progress: Progress): Uint8Cla
       let dx = 0
       let dy = 0
       for (let gone = 0; gone < reach; gone += step) {
-        const angle = flow[guideAt(x, y)]
+        const angle = flow[guideAt(x, y)] + stray
         let vx = Math.cos(angle)
         let vy = Math.sin(angle)
         if (gone === 0) {
@@ -349,20 +426,21 @@ function oil(guide: Picture, size: Size, how: Oil, progress: Progress): Uint8Cla
           colours[q + 1] - colours[start + 1],
           colours[q + 2] - colours[start + 2],
         )
-        if (gone > radius && change > 0.13) break
+        if (gone > radius && change > 0.13 * loose) break
         points.push([x, y])
       }
       return points
     }
 
     const stroke = (sx: number, sy: number) => {
+      stray = (random() - 0.5) * wild * 1.5
       const reach = (layer.length * radius * (0.55 + 0.6 * random())) / 2
       const path = [...walk(sx, sy, -1, reach).reverse(), [sx, sy], ...walk(sx, sy, 1, reach)]
       if (random() < 0.5) path.reverse()
 
       const start = guideAt(sx, sy) * 3
-      const lighter = (random() - 0.5) * (first ? 0.1 : 0.07)
-      const warmer = (random() - 0.5) * 0.045
+      const lighter = (random() - 0.5) * (first ? 0.1 : 0.07) * loose
+      const warmer = (random() - 0.5) * 0.045 * loose
       const red = colours[start] + lighter + warmer
       const green = colours[start + 1] + lighter
       const blue = colours[start + 2] + lighter - warmer
@@ -475,12 +553,12 @@ function oil(guide: Picture, size: Size, how: Oil, progress: Progress): Uint8Cla
     }
 
     for (const [x, y] of spots) {
-      if (first || error(x, y) > layer.tolerance) stroke(x, y)
+      if (first || error(x, y) > layer.tolerance * loose * Math.sqrt(broad)) stroke(x, y)
     }
     progress(out, (number + 1) / (how.layers.length + 1))
   })
 
-  light(out, height, size, how.relief)
+  light(out, height, size, (how.relief * look.body) / 50)
   return out
 }
 
@@ -583,7 +661,7 @@ const MOST_MARGIN = 0.07
 /** The painting is made in strips, so that a print does not use up a phone's memory. */
 const STRIP = 400
 
-function watercolour(guide: Picture, size: Size, progress: Progress): Uint8ClampedArray<ArrayBuffer> {
+function watercolour(guide: Picture, size: Size, look: Look, progress: Progress): Uint8ClampedArray<ArrayBuffer> {
   const { width: gw, height: gh } = guide
   const { width: w, height: h } = size
   const longest = Math.max(w, h)
@@ -593,8 +671,12 @@ function watercolour(guide: Picture, size: Size, progress: Progress): Uint8Clamp
 
   // Quiet areas get broad washes, and areas with detail get finer ones.
   const base = enliven(guide, 1.3, 0.3)
-  const fine = flatten(flatten(base, gw, gh, 6), gw, gh, 4)
-  const broad = flatten(blur(fine, gw, gh, 3, 4 * gunit), gw, gh, 7)
+  const wide = times(look.stroke, 1.9)
+  const loose = times(look.mess, 2.6)
+  const rough = look.body / 50
+  const reach = (radius: number) => Math.max(1, Math.round(radius * wide * gunit * 0.72))
+  const fine = flatten(flatten(base, gw, gh, reach(6)), gw, gh, reach(4))
+  const broad = flatten(blur(fine, gw, gh, 3, 4 * gunit * wide), gw, gh, reach(7))
   const wet = blur(fine, gw, gh, 3, 11 * gunit)
   const baseGray = lumas(base)
   const fineGray = lumas(fine)
@@ -610,7 +692,7 @@ function watercolour(guide: Picture, size: Size, progress: Progress): Uint8Clamp
   for (let i = 0; i < busy.length; i++) {
     busy[i] = ease(0.008, 0.035, busy[i])
     // Flattening loses small dark marks, such as the eyes in a face, so they are put back.
-    const lost = ease(0.05, 0.16, fineGray[i] - baseGray[i])
+    const lost = ease(0.05, 0.16, fineGray[i] - baseGray[i]) * Math.min(1, 1 / wide)
     for (let p = i * 3; p < i * 3 + 3; p++) {
       const detail = fine[p] + (base[p] - fine[p]) * lost
       colours[p] = broad[p] + (detail - broad[p]) * busy[i]
@@ -657,7 +739,7 @@ function watercolour(guide: Picture, size: Size, progress: Progress): Uint8Clamp
     for (let i = 0; i < n; i++) {
       const x = i % w
       const y = y0 + ((i / w) | 0)
-      const sway = unit * (7 - 4 * read(busy, x, y, 0, 1))
+      const sway = loose * unit * (7 - 4 * read(busy, x, y, 0, 1))
       dx[i] = shiftX(x, y) - 0.5
       dy[i] = shiftY(x, y) - 0.5
       blot[i] = blots(x, y)
@@ -672,7 +754,7 @@ function watercolour(guide: Picture, size: Size, progress: Progress): Uint8Clamp
       const soft = number === 0 ? 0.06 : 0.018 + 0.02 * (number % 2)
       const wash = new Float32Array(n)
       for (let i = 0; i < n; i++) {
-        const v = tone[i] + (dab[i] - 0.5) * 0.13 + (blot[i] - 0.5) * 0.05
+        const v = tone[i] + ((dab[i] - 0.5) * 0.13 + (blot[i] - 0.5) * 0.05) * loose
         wash[i] = ease(level + soft, level - soft, v)
       }
       const near = blur(wash, w, rows, 1, unit * 1.3)
@@ -689,7 +771,7 @@ function watercolour(guide: Picture, size: Size, progress: Progress): Uint8Clamp
         const pool = pools(x, y)
         const tooth = grain(x, y) - 0.5
         const detail = read(busy, x, y, 0, 1)
-        const sway = unit * (7 - 4 * detail)
+        const sway = loose * unit * (7 - 4 * detail)
         const px = x + dx[i] * sway
         const py = y + dy[i] * sway
 
@@ -697,25 +779,26 @@ function watercolour(guide: Picture, size: Size, progress: Progress): Uint8Clamp
         const light = clamp(0.12 + 0.92 * (0.55 * tone[i] + 0.45 * stepped), 0.06, 1)
         const gather = ease(0.3, 0.65, pool * 0.6 + blot[i] * 0.4)
         const mottle = 0.66 + 0.68 * pool + 0.5 * (blot[i] - 0.5) * (1 - 0.5 * detail)
-        const settle = 1 - tooth * 0.85 * ease(0.15, 0.7, 1 - light)
+        const settle = 1 - tooth * 0.85 * rough * ease(0.15, 0.7, 1 - light)
         // A dry brush skips over the bumps in the paper.
-        const skip = ease(0.66, 0.72, (tooth + 0.5) * 0.45 + dab[i] * 0.55) * ease(0.45, 0.85, light) * 0.6
+        const skip = ease(0.66, 0.72, (tooth + 0.5) * 0.45 + dab[i] * 0.55) * ease(0.45, 0.85, light) * Math.min(1, 0.6 * rough)
 
         const m = Math.min(longest * MARGIN, Math.min(w, h) * MOST_MARGIN)
-        const rough = tooth * 0.12 + (blot[i] - 0.5) * 0.18
+        const edge = Math.min(1.6, loose)
+        const torn = tooth * 0.12 + (blot[i] - 0.5) * 0.18
         const inside =
-          rough +
+          torn +
           Math.min(
-            x / m - (ragged(0, y) - 0.5) * 0.9,
-            (w - 1 - x) / m - (ragged(9999, y) - 0.5) * 0.9,
-            y / m - (ragged(x, 7777) - 0.5) * 0.9,
-            (h - 1 - y) / m - (ragged(x, 5555) - 0.5) * 0.9,
+            x / m - (ragged(0, y) - 0.5) * 0.9 * edge,
+            (w - 1 - x) / m - (ragged(9999, y) - 0.5) * 0.9 * edge,
+            y / m - (ragged(x, 7777) - 0.5) * 0.9 * edge,
+            (h - 1 - y) / m - (ragged(x, 5555) - 0.5) * 0.9 * edge,
           )
         const painted = ease(0.97, 1.03, inside) * (1 + 0.35 * ease(1.14, 1.02, inside))
-        const strength = mottle * settle * (1 + rim[i] * gather * 0.8) * (1 - skip) * painted
+        const strength = mottle * settle * (1 + rim[i] * gather * 0.8 * Math.sqrt(loose)) * (1 - skip) * painted
 
         // Water carries colour past the edges, so colour is softer than lightness.
-        const bleed = (0.55 - 0.35 * detail) * (0.5 + pool)
+        const bleed = Math.min(1, (0.55 - 0.35 * detail) * (0.5 + pool) * loose)
         const bx = px + dy[i] * unit * 34
         const by = py + dx[i] * unit * 34
         const colour = (c: number) =>
@@ -726,7 +809,7 @@ function watercolour(guide: Picture, size: Size, progress: Progress): Uint8Clamp
         const p = (y * w + x) * 4
         for (let c = 0; c < 3; c++) {
           const v = clamp(light + (rgb[c] - l) * chroma, 0.035, 1)
-          out[p + c] = 255 * PAPER[c] * v ** strength * (1 + tooth * 0.07)
+          out[p + c] = 255 * PAPER[c] * v ** strength * (1 + tooth * 0.07 * rough)
         }
       }
     }

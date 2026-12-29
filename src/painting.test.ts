@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { fit, paint, printSize } from './painting'
+import { fit, paint, PLAIN, printSize, tint } from './painting'
 import type { Picture, Style } from './painting'
 
 const styles: Style[] = ['oil', 'thick', 'knife', 'watercolour']
@@ -63,4 +63,51 @@ test('a print has 300 dots per inch on A3, and never too many pixels for a phone
   const square = printSize(1400, 1400)
   expect(square.width * square.height).toBeLessThanOrEqual(4096 * 4096)
   expect(fit(4000, 1, 1400)).toEqual({ width: 1400, height: 1 })
+})
+
+test('plain settings leave the colours as they were', () => {
+  const { data } = halves(20, 10)
+  const out = new Uint8ClampedArray(data.length)
+  tint(data, out, PLAIN)
+  expect(out.every((v, i) => Math.abs(v - data[i]) <= 1)).toBe(true)
+})
+
+test('the colour sliders do what their names say', () => {
+  const grey = new Uint8ClampedArray([120, 120, 120, 255])
+  const red = new Uint8ClampedArray([200, 80, 80, 255])
+  const out = new Uint8ClampedArray(4)
+  tint(red, out, { ...PLAIN, vibrancy: 0 })
+  expect(Math.abs(out[0] - out[2])).toBeLessThanOrEqual(1)
+  tint(red, out, { ...PLAIN, vibrancy: 90 })
+  expect(out[0] - out[2]).toBeGreaterThan(130)
+  tint(grey, out, { ...PLAIN, warmth: 90 })
+  expect(out[0]).toBeGreaterThan(out[2] + 20)
+  tint(grey, out, { ...PLAIN, light: 80 })
+  expect(out[0]).toBeGreaterThan(140)
+})
+
+test('bare paper stays white when the colours are cooled', () => {
+  const paper = new Uint8ClampedArray([252, 250, 245, 255])
+  const out = new Uint8ClampedArray(4)
+  tint(paper, out, { ...PLAIN, warmth: 10, vibrancy: 95 })
+  expect(Math.abs(out[0] - out[2])).toBeLessThan(12)
+})
+
+test.each(styles)('%s can be painted at both ends of every slider', (style) => {
+  // The washes of a watercolour only change size on a picture that has room for them.
+  const [w, h] = style === 'watercolour' ? [400, 260] : [120, 80]
+  const guide = halves(w, h)
+  // Dark dots give the brushes something to follow or to miss.
+  for (let y = 4; y < h; y += 9) {
+    for (let x = 4; x < w; x += 9) {
+      for (const i of [0, 1, w, w + 1]) guide.data.set([20, 20, 30, 255], (y * w + x + i) * 4)
+    }
+  }
+  const plain = paint(guide, guide, style)
+  for (const key of ['stroke', 'mess', 'body'] as const) {
+    for (const value of [0, 100]) {
+      const painting = paint(guide, guide, style, { ...PLAIN, [key]: value })
+      expect(painting.some((v, i) => Math.abs(v - plain[i]) > 8)).toBe(true)
+    }
+  }
 })
