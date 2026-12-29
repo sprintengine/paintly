@@ -1,6 +1,6 @@
 # Plan for Paintly
 
-Status: stage 1 is built. Stage 2 is next.
+Status: stage 1 and the paintings are built. Stage 2 is next.
 
 ## What it is for
 
@@ -12,9 +12,8 @@ helps the painter to mix paint to the right value.
 ## How we would build it
 
 Paintly would be a web app that opens in the phone's browser. There is no app
-store and no server, and photos never leave the phone. It would be written in
-TypeScript, built with Vite, and use the browser's canvas to process images. It
-needs no AI.
+store and no server. It would be written in TypeScript, built with Vite, and use
+the browser's canvas to process images. It needs no AI.
 
 A native app would have more control over the camera, such as locking the
 exposure. We would only move to one if stage 2 shows that the web app cannot
@@ -85,6 +84,19 @@ This comes last because contours flicker when the hand moves, and a still pictur
 is easier to paint from. The live view may show the values without contours if
 the contours are not steady enough.
 
+## Paintings and prints
+
+The app also paints the photo itself, in oil, thick oil, palette knife or
+watercolour. It lays down brush strokes that follow the shapes in the photo, from
+the widest brush to the finest. It uses no AI, so a painting costs nothing to make.
+
+The painting is free. It can be saved at A3 size and printed anywhere. Prints are
+made by Prodigi, and at first they are ordered by hand on its website.
+
+If people want prints, the next step is a button in the app that orders one. That
+needs a small server to hold the key for Prodigi, to take the payment and to pass
+the picture on.
+
 ## Testing
 
 - Automated tests use generated images whose values are known.
@@ -115,3 +127,10 @@ Accounts, saving to the cloud, sharing, and recipes for mixing particular paints
 - **It is hosted on Cloudflare**, as plain files with no server code. The
   alternative was GitHub Pages, which would have been just as simple. Both give
   the secure (HTTPS) address that the live camera needs.
+- **Paintings are free, and Prodigi prints them.** The concerns were that many
+  apps already do this, and that a free print file gives people no reason to buy
+  the print from us. It is cheap to build and useful to have anyway. Orders are
+  placed by hand first, so that the print quality is known before a checkout is
+  built.
+- **Photos may leave the phone.** An earlier version of this plan ruled that out,
+  but it was never a requirement, and ordering a print needs it.
