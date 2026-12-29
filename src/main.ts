@@ -1,7 +1,10 @@
+import type { Job, Stage } from './painter'
+import { fit, GUIDE_SIDE, printSize } from './painting'
+import type { Size, Style } from './painting'
 import { covers, group, labels, layers, levelGray, lightness, smooth } from './values'
 import type { Label, Order, ValueMap } from './values'
 
-type View = 'photo' | 'values' | 'layers'
+type View = 'photo' | 'painting' | 'values' | 'layers'
 
 /** The longest side that a photo is shrunk to. Areas are painted, so detail is not needed. */
 const LONGEST_SIDE = 1000
@@ -24,20 +27,27 @@ let count = 5
 let order: Order = 'lightest'
 let layer = 0
 
+/** A copy of the photo with enough detail to paint from. */
+let guide: ImageData
+let style: Style = 'thick'
+/** The painting in each style that has been painted from this photo so far. */
+const paintings = new Map<Style, ImageData>()
+let easel: Worker | undefined
+let press: Worker | undefined
+
 async function open(file: File) {
   const url = URL.createObjectURL(file)
   try {
     const image = new Image()
     image.src = url
     await image.decode()
-    const shrink = Math.min(1, LONGEST_SIDE / Math.max(image.naturalWidth, image.naturalHeight))
-    canvas.width = Math.max(1, Math.round(image.naturalWidth * shrink))
-    canvas.height = Math.max(1, Math.round(image.naturalHeight * shrink))
-    ctx.fillStyle = '#fff'
-    ctx.fillRect(0, 0, canvas.width, canvas.height)
-    ctx.imageSmoothingQuality = 'high'
-    ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
-    photo = ctx.getImageData(0, 0, canvas.width, canvas.height)
+    const { naturalWidth: width, naturalHeight: height } = image
+    const shrink = Math.min(1, LONGEST_SIDE / Math.max(width, height))
+    guide = copy(image, fit(width, height, GUIDE_SIDE))
+    photo = copy(image, {
+      width: Math.max(1, Math.round(width * shrink)),
+      height: Math.max(1, Math.round(height * shrink)),
+    })
   } catch {
     $('problem').textContent = 'That picture could not be opened. Please try another one.'
     return
@@ -46,10 +56,22 @@ async function open(file: File) {
   }
   $('problem').textContent = ''
   smoothed = smooth(lightness(photo.data), photo.width, photo.height)
-  view = 'values'
+  stopPainting()
+  paintings.clear()
+  view = 'painting'
   regroup()
   $('start').hidden = true
   $('work').hidden = false
+}
+
+function copy(image: HTMLImageElement, { width, height }: Size): ImageData {
+  canvas.width = width
+  canvas.height = height
+  ctx.fillStyle = '#fff'
+  ctx.fillRect(0, 0, width, height)
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(image, 0, 0, width, height)
+  return ctx.getImageData(0, 0, width, height)
 }
 
 function regroup() {
@@ -73,6 +95,14 @@ function render() {
   $<HTMLButtonElement>('more').disabled = count === 9
   renderSwatches()
 
+  $('paints').hidden = view !== 'painting'
+  $('plan').hidden = view === 'painting'
+  if (view === 'painting') {
+    drawPainting()
+    return
+  }
+  canvas.width = photo.width
+  canvas.height = photo.height
   if (view === 'photo') ctx.putImageData(photo, 0, 0)
   else if (view === 'values') drawValues()
   else drawLayer()
@@ -153,6 +183,117 @@ function drawLayer() {
   ctx.putImageData(image, 0, 0)
 }
 
+function startPainting(job: Job, onStage: (stage: Stage) => void, onError: () => void): Worker {
+  const worker = new Worker(new URL('./painter.ts', import.meta.url), { type: 'module' })
+  worker.onmessage = ({ data }: MessageEvent<Stage>) => {
+    if (data.done === 1) worker.terminate()
+    onStage(data)
+  }
+  worker.onerror = () => {
+    worker.terminate()
+    onError()
+  }
+  worker.postMessage(job)
+  return worker
+}
+
+function stopPainting() {
+  easel?.terminate()
+  press?.terminate()
+  easel = press = undefined
+  $('trouble').textContent = ''
+}
+
+function drawPainting() {
+  for (const button of $('styles').querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.style === style))
+  }
+  const painting = paintings.get(style)
+  if (!press) $('save').textContent = 'Save for printing'
+  $<HTMLButtonElement>('save').disabled = !painting || press !== undefined
+  canvas.width = guide.width
+  canvas.height = guide.height
+  ctx.putImageData(painting ?? guide, 0, 0)
+  if (painting || easel) return
+
+  // The painting appears on the photo one layer of paint at a time.
+  const { width, height } = guide
+  const making = style
+  easel = startPainting(
+    { guide, size: { width, height }, style, watch: true },
+    ({ done, painting }) => {
+      if (!painting) return
+      const image = new ImageData(painting, width, height)
+      if (done === 1) {
+        paintings.set(making, image)
+        easel = undefined
+        if (view === 'painting') render()
+      } else if (view === 'painting') ctx.putImageData(image, 0, 0)
+    },
+    () => {
+      easel = undefined
+      $('trouble').textContent = 'The painting could not be made. Please try a different paint.'
+    },
+  )
+}
+
+function savePrint() {
+  const size = printSize(guide.width, guide.height)
+  const name = `paintly-${style}.jpg`
+  const failed = () => {
+    press = undefined
+    $('trouble').textContent = 'The print could not be saved. This device may be short of memory.'
+    if (view === 'painting') drawPainting()
+  }
+  $('trouble').textContent = ''
+  $<HTMLButtonElement>('save').disabled = true
+  $('save').textContent = 'Painting it at A3…'
+  press = startPainting(
+    { guide, size, style, watch: false },
+    ({ done, painting }) => {
+      if (!painting) {
+        $('save').textContent = `Painting it at A3… ${Math.round(done * 100)}%`
+        return
+      }
+      const sheet = document.createElement('canvas')
+      sheet.width = size.width
+      sheet.height = size.height
+      sheet.getContext('2d')?.putImageData(new ImageData(painting, size.width, size.height), 0, 0)
+      const mine = press
+      sheet.toBlob(
+        (blob) => {
+          // A new photo may have been opened in the meantime.
+          if (press !== mine) return
+          if (!blob) return failed()
+          const link = document.createElement('a')
+          link.href = URL.createObjectURL(blob)
+          link.download = name
+          link.click()
+          setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
+          press = undefined
+          if (view === 'painting') render()
+        },
+        'image/jpeg',
+        0.93,
+      )
+    },
+    failed,
+  )
+}
+
+for (const button of $('styles').querySelectorAll('button')) {
+  button.onclick = () => {
+    if (button.dataset.style === style) return
+    style = button.dataset.style as Style
+    easel?.terminate()
+    easel = undefined
+    $('trouble').textContent = ''
+    render()
+  }
+}
+
+$('save').onclick = savePrint
+
 for (const input of document.querySelectorAll('input')) {
   input.onchange = () => {
     const file = input.files?.[0]
@@ -169,6 +310,7 @@ for (const button of $('views').querySelectorAll('button')) {
 }
 
 $('again').onclick = () => {
+  stopPainting()
   $('work').hidden = true
   $('start').hidden = false
 }
@@ -187,6 +329,7 @@ $('fewer').onclick = () => changeCount(-1)
 $('more').onclick = () => changeCount(1)
 
 canvas.onclick = (event) => {
+  if (view === 'painting') return
   const box = canvas.getBoundingClientRect()
   const x = Math.min(map.width - 1, Math.floor(((event.clientX - box.left) / box.width) * map.width))
   const y = Math.min(map.height - 1, Math.floor(((event.clientY - box.top) / box.height) * map.height))

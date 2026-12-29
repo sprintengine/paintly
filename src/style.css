@@ -113,7 +113,7 @@ header {
 }
 
 #views button {
-  padding: 0 12px;
+  padding: 0 clamp(5px, 2.4vw, 12px);
   border-radius: 10px;
   color: var(--quiet);
 }
@@ -234,4 +234,46 @@ footer {
   outline: 3px solid var(--accent);
   outline-offset: 1px;
   z-index: 1;
+}
+
+#paints {
+  display: grid;
+  gap: 8px;
+}
+
+#styles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 6px;
+}
+
+#styles button {
+  border-radius: 10px;
+  background: var(--raised);
+}
+
+#styles [aria-pressed='true'],
+#save {
+  background: var(--ink);
+  color: #fff;
+}
+
+#save {
+  min-height: 52px;
+  border-radius: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+#save:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+#trouble {
+  margin: 0;
+}
+
+#trouble:empty {
+  display: none;
 }

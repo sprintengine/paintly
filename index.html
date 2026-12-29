@@ -12,7 +12,7 @@
   <body>
     <main id="start">
       <h1><img src="/src/logo.svg" alt="Paintly" /></h1>
-      <p>See the lights and darks in a photo, and paint them layer by layer.</p>
+      <p>Turn a photo into a painting, or see its lights and darks and paint it yourself.</p>
       <label class="pick">Take a photo<input type="file" accept="image/*" capture="environment" /></label>
       <label class="pick quiet">Choose a photo<input type="file" accept="image/*" /></label>
       <p id="problem" role="alert"></p>
@@ -22,16 +22,27 @@
       <header>
         <div id="views" role="group" aria-label="View">
           <button data-view="photo">Photo</button>
+          <button data-view="painting">Painting</button>
           <button data-view="values">Values</button>
           <button data-view="layers">Layers</button>
         </div>
-        <button id="again">New photo</button>
+        <button id="again" aria-label="New photo">New</button>
       </header>
       <div id="stage">
         <canvas id="picture"></canvas>
         <output id="probe" hidden></output>
       </div>
-      <footer>
+      <footer id="paints">
+        <div id="styles" role="group" aria-label="Paint">
+          <button data-style="oil">Oil</button>
+          <button data-style="thick">Thick oil</button>
+          <button data-style="knife">Palette knife</button>
+          <button data-style="watercolour">Watercolour</button>
+        </div>
+        <button id="save"></button>
+        <p id="trouble" role="alert"></p>
+      </footer>
+      <footer id="plan">
         <div id="steps">
           <p id="todo" aria-live="polite"></p>
           <button id="order"></button>
