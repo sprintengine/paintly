@@ -90,6 +90,9 @@ The app also paints the photo itself, in oil, thick oil, palette knife or
 watercolour. It lays down brush strokes that follow the shapes in the photo, from
 the widest brush to the finest. It uses no AI, so a painting costs nothing to make.
 
+People can make a style of their own. Sliders change the strokes and the colours,
+and a style can be kept on the device and used on another photo.
+
 The painting is free. It can be saved at A3 size and printed anywhere. Prints are
 made by Prodigi, and at first they are ordered by hand on its website.
 

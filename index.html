@@ -4,56 +4,88 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Paintly</title>
+    <meta name="description" content="Turn a photo into a painting, and make the paint your own." />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <main id="start">
+    <input id="library" type="file" accept="image/*" hidden />
+    <input id="camera" type="file" accept="image/*" capture="environment" hidden />
+
+    <main id="home">
       <h1><img src="/src/logo.svg" alt="Paintly" /></h1>
-      <p>Turn a photo into a painting, or see its lights and darks and paint it yourself.</p>
-      <label class="pick">Take a photo<input type="file" accept="image/*" capture="environment" /></label>
-      <label class="pick quiet">Choose a photo<input type="file" accept="image/*" /></label>
-      <p id="problem" role="alert"></p>
+      <button id="sample" aria-label="Open this picture">
+        <img id="sample-painting" alt="" />
+        <canvas id="sample-photo"></canvas>
+      </button>
+      <div class="row">
+        <button class="raised primary large" data-pick="library"><i data-icon="image"></i>Choose a photo</button>
+        <button class="raised large touch" data-pick="camera"><i data-icon="camera"></i>Take a photo</button>
+      </div>
     </main>
 
-    <main id="work" hidden>
+    <main id="studio" hidden>
       <header>
-        <div id="views" role="group" aria-label="View">
-          <button data-view="photo">Photo</button>
-          <button data-view="painting">Painting</button>
-          <button data-view="values">Values</button>
-          <button data-view="layers">Layers</button>
+        <button id="to-home" aria-label="Back to the start"><img src="/src/logo.svg" alt="" /></button>
+        <div id="modes" class="segments" role="group" aria-label="Mode">
+          <button data-mode="painting" aria-label="Painting" title="Painting"><i data-icon="brush"></i><span>Painting</span></button>
+          <button data-mode="guide" aria-label="Paint it yourself" title="Paint it yourself"><i data-icon="layers"></i><span>Paint it yourself</span></button>
         </div>
-        <button id="again" aria-label="New photo">New</button>
+        <div class="row">
+          <button class="raised" data-pick="library" aria-label="New photo" title="New photo"><i data-icon="image"></i></button>
+          <button id="save" title="Save" class="raised primary" popovertarget="save-menu"><i data-icon="download"></i><span>Save</span></button>
+        </div>
       </header>
-      <div id="stage">
-        <canvas id="picture"></canvas>
-        <output id="probe" hidden></output>
+
+      <div id="save-menu" class="menu" popover>
+        <button data-save="screen"><i data-icon="share"></i><span>To share<small id="screen-size"></small></span></button>
+        <button data-save="print"><i data-icon="printer"></i><span>To print<small id="print-size"></small></span></button>
       </div>
-      <footer id="paints">
-        <div id="styles" role="group" aria-label="Paint">
-          <button data-style="oil">Oil</button>
-          <button data-style="thick">Thick oil</button>
-          <button data-style="knife">Palette knife</button>
-          <button data-style="watercolour">Watercolour</button>
+
+      <section id="stage" aria-label="Picture">
+        <div id="frame">
+          <canvas id="picture"></canvas>
+          <canvas id="photo"></canvas>
+          <div id="split" role="slider" tabindex="0" aria-label="Compare with the photo" aria-valuemin="0" aria-valuemax="100"></div>
+          <output id="probe" hidden></output>
         </div>
-        <button id="save"></button>
-        <p id="trouble" role="alert"></p>
-      </footer>
-      <footer id="plan">
-        <div id="steps">
+        <button id="compare" class="raised round" aria-label="Compare with the photo" title="Compare with the photo"><i data-icon="compare"></i></button>
+        <div id="working" hidden></div>
+      </section>
+
+      <aside id="controls">
+        <div id="painting-controls">
+          <div id="tabs" class="segments" role="group" aria-label="Controls">
+            <button data-tab="paint"><i data-icon="brush"></i>Paint</button>
+            <button data-tab="strokes"><i data-icon="sliders"></i>Strokes</button>
+            <button data-tab="colour"><i data-icon="palette"></i>Colour</button>
+          </div>
+          <div id="styles" data-group="paint" role="group" aria-label="Paint"></div>
+          <div id="strokes" class="sliders" data-group="strokes"></div>
+          <div id="colour" class="sliders" data-group="colour"></div>
+          <div id="actions" class="row">
+            <button id="surprise" class="raised"><i data-icon="dice"></i>Surprise me</button>
+            <button id="keep" class="raised" aria-label="Keep this style" title="Keep this style"><i data-icon="keep"></i></button>
+            <button id="reset" class="raised" aria-label="Reset the sliders" title="Reset the sliders"><i data-icon="reset"></i></button>
+          </div>
+        </div>
+        <div id="guide-controls">
           <p id="todo" aria-live="polite"></p>
-          <button id="order"></button>
-        </div>
-        <div id="scale">
-          <button id="fewer" aria-label="Use fewer values">−</button>
           <div id="swatches" role="group" aria-label="Values"></div>
-          <button id="more" aria-label="Use more values">+</button>
+          <div class="row spread">
+            <div class="stepper" role="group" aria-label="How many values">
+              <button id="fewer" aria-label="Use fewer values"><i data-icon="minus"></i></button>
+              <button id="more" aria-label="Use more values"><i data-icon="plus"></i></button>
+            </div>
+            <button id="order" class="raised"><i data-icon="order"></i><span></span></button>
+          </div>
         </div>
-      </footer>
+      </aside>
     </main>
+
+    <div id="toast" role="status" hidden></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
