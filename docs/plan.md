@@ -93,12 +93,13 @@ the widest brush to the finest. It uses no AI, so a painting costs nothing to ma
 People can make a style of their own. Sliders change the strokes and the colours,
 and a style can be kept on the device and used on another photo.
 
-The painting is free. It can be saved at A3 size and printed anywhere. Prints are
-made by Prodigi, and at first they are ordered by hand on its website.
+The painting is free, and it can be saved at A3 size and printed anywhere. A print
+on canvas or paper can also be ordered in the app. Stripe takes the payment, and
+Prodigi prints it and posts it in the UK. This is built, and it opens when the
+accounts are ready.
 
-If people want prints, the next step is a button in the app that orders one. That
-needs a small server to hold the key for Prodigi, to take the payment and to pass
-the picture on.
+Before real orders are taken, a print has to be ordered and looked at, the prices
+have to be agreed, and the site needs its own address, contact details and terms.
 
 ## Testing
 
@@ -133,7 +134,13 @@ Accounts, saving to the cloud, sharing, and recipes for mixing particular paints
 - **Paintings are free, and Prodigi prints them.** The concerns were that many
   apps already do this, and that a free print file gives people no reason to buy
   the print from us. It is cheap to build and useful to have anyway. Orders are
-  placed by hand first, so that the print quality is known before a checkout is
-  built.
+  placed by hand first, so that the print quality is known before the shop opens.
 - **Photos may leave the phone.** An earlier version of this plan ruled that out,
   but it was never a requirement, and ordering a print needs it.
+- **Prints are sold in the app**, at about twice what they cost to make and
+  deliver. The concern was that a small markup would not cover card fees and
+  reprints.
+- **There is no database.** Stripe keeps the orders. The concern was that a
+  payment could be taken without a print being ordered, so Stripe repeats the
+  message until Prodigi has the order, and Prodigi never prints the same payment
+  twice.

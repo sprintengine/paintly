@@ -1,5 +1,5 @@
 import {
-  ArrowDownUp, Blend, BookmarkPlus, Brush, Camera, Contrast, createElement, Dices, Download, Droplets,
+  ArrowDownUp, Blend, BookmarkPlus, Brush, Camera, Contrast, createElement, Dices, Download, Droplets, Frame,
   ImagePlus, Layers, Minus, Mountain, Paintbrush, Palette, Plus, Printer, RotateCcw, Share,
   SlidersHorizontal, SquareSplitHorizontal, Sun, Thermometer, Wind, X,
 } from 'lucide'
@@ -12,6 +12,7 @@ const icons = {
   contrast: Contrast,
   dice: Dices,
   download: Download,
+  frame: Frame,
   image: ImagePlus,
   keep: BookmarkPlus,
   layers: Layers,

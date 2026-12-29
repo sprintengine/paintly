@@ -305,24 +305,34 @@ h1 img {
   height: 32px;
 }
 
-#save {
+#save,
+#pay {
   position: relative;
   min-width: 86px;
   overflow: hidden;
   font-variant-numeric: tabular-nums;
 }
 
-#save::after {
+#save::after,
+#pay::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: #ffffff40;
+  background: #be385426;
   transform-origin: left;
   transform: scaleX(var(--done, 0));
   transition: transform 0.4s;
 }
 
 #save:disabled {
+  color: inherit;
+}
+
+#pay::after {
+  background: #ffffff40;
+}
+
+#pay:disabled {
   color: #fff;
 }
 
@@ -498,6 +508,7 @@ h1 img {
 }
 
 [data-showing='guide'] #save,
+[data-showing='guide'] #to-shop,
 [data-showing='painting'] #guide-controls,
 [data-showing='guide'] #painting-controls {
   display: none;
@@ -781,10 +792,10 @@ input.contrast {
 
 #toast {
   position: fixed;
-  left: 50%;
-  bottom: calc(24px + env(safe-area-inset-bottom));
+  inset: auto auto calc(24px + env(safe-area-inset-bottom)) 50%;
   translate: -50% 0;
-  display: flex;
+  margin: 0;
+  border: 0;
   gap: 14px;
   width: max-content;
   max-width: calc(100vw - 32px);
@@ -794,8 +805,11 @@ input.contrast {
   color: #fff;
   background: var(--ink);
   box-shadow: 0 14px 40px -8px #291a3799;
-  z-index: 8;
   animation: rise 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+#toast:popover-open {
+  display: flex;
 }
 
 #toast a {
@@ -813,6 +827,133 @@ input.contrast {
 ::view-transition-group(picture) {
   animation-duration: 0.45s;
   animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ---------- ordering a print ---------- */
+
+#shop {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: var(--panel);
+}
+
+#shop[open] {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) 360px;
+  animation: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+#wall {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: clip;
+  background:
+    radial-gradient(60% 70% at 42% 22%, #fffdf8, #fffdf800),
+    linear-gradient(#e9e2da, #d8cec3);
+}
+
+#hung {
+  position: relative;
+  touch-action: none;
+  transition:
+    width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.movable #hung {
+  cursor: grab;
+}
+
+.movable #hung:active {
+  cursor: grabbing;
+}
+
+#proof {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* A canvas stands off the wall, and paper lies flat against it. */
+#hung.canvas {
+  box-shadow:
+    inset 0 0 0 1px #0002,
+    1px 1px 0 #cfc6bb,
+    2px 2px 0 #c4bab0,
+    3px 3px 0 #b9afa4,
+    4px 4px 0 #aea398,
+    5px 5px 0 #a4998e,
+    9px 12px 14px #4a382a66,
+    22px 34px 50px #4a382a59;
+}
+
+#hung.paper {
+  box-shadow:
+    0 0 1px #4a382a80,
+    1px 2px 3px #4a382a40,
+    3px 6px 14px #4a382a2e;
+}
+
+#order-form {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  overflow-y: auto;
+  border-left: 1px solid var(--line);
+}
+
+#close-shop {
+  position: absolute;
+  top: calc(14px + env(safe-area-inset-top));
+  left: calc(14px + env(safe-area-inset-left));
+  z-index: 1;
+}
+
+#sizes {
+  display: grid;
+  gap: 8px;
+}
+
+#sizes button {
+  display: flex;
+  justify-content: space-between;
+  padding: 15px 16px;
+  border-radius: 13px;
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(#fff, #f8f4f0);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 3px #291a371f;
+}
+
+#sizes [aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2.5px var(--accent),
+    0 4px 12px -2px #be385459;
+}
+
+#order-form button:disabled {
+  cursor: default;
+}
+
+#order-form p {
+  margin: -6px 0 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--quiet);
 }
 
 /* ---------- phones ---------- */
@@ -841,7 +982,12 @@ input.contrast {
   }
 
   #save {
-    min-width: 78px;
+    min-width: 40px;
+    padding: 0 10px;
+  }
+
+  #save:not(:disabled) span {
+    display: none;
   }
 
   #controls {
@@ -929,14 +1075,44 @@ input.contrast {
   }
 }
 
-@media (max-width: 350px) {
-  #save {
-    min-width: 40px;
+@media (max-width: 370px) {
+  #studio header,
+  #studio header .row {
+    gap: 5px;
+  }
+
+  #modes button {
+    padding: 0 8px;
+  }
+
+  #to-home img {
+    height: 21px;
+  }
+
+  #to-shop {
     padding: 0 10px;
   }
 
-  #save:not(:disabled) span {
+  #to-shop span {
     display: none;
+  }
+}
+
+@media (max-width: 800px) and (orientation: portrait) {
+  #shop[open] {
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  }
+
+  #order-form {
+    gap: 12px;
+    padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  #sizes button {
+    padding: 11px 14px;
+    font-size: 16px;
   }
 }
 

@@ -15,7 +15,35 @@ From the same photo, it shows:
 
 The [plan](docs/plan.md) covers what comes next.
 
-## Printing a painting
+## Selling prints
+
+"Print" orders the painting on canvas or paper. The app paints the print and
+uploads it, Stripe takes the payment, and Prodigi prints it and posts it. The
+worker in `worker/` does this, and it has no database: Stripe remembers the
+order, and the painting waits in a Cloudflare R2 bucket.
+
+A print costs twice what Prodigi charges with delivery and tax, rounded up to a
+whole pound. The markup and the list of prints are in `worker/prints.ts`.
+
+The button only appears when the worker has its three keys. To set up the test
+shop, where the money and the prints are pretend:
+
+```sh
+npx wrangler r2 bucket create paintly-prints-test
+npx wrangler r2 bucket lifecycle add paintly-prints-test expire --expire-days 60
+npx wrangler secret put PRODIGI_KEY --env test
+npx wrangler secret put STRIPE_KEY --env test
+npx wrangler secret put STRIPE_WEBHOOK_SECRET --env test
+npm run deploy:test
+```
+
+In Stripe, send `checkout.session.completed` and
+`checkout.session.async_payment_succeeded` to `/api/stripe`. The real shop is the
+same without `-test` and `--env test`, and needs the `paintly-prints` bucket
+before `npm run deploy` works. A test key for Stripe always goes with the sandbox
+of Prodigi, so that a test card cannot buy a real print.
+
+## Printing a painting yourself
 
 "Save" then "To print" paints the picture again at about 300 dots per inch for A3
 paper, and saves it as a JPEG. To get it printed and posted, upload that file to

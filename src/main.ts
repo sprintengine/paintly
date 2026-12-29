@@ -2,6 +2,7 @@ import '@fontsource-variable/figtree'
 import { play, shownSample, stop } from './home'
 import { placeIcons } from './icons'
 import { $, all, toast } from './page'
+import { comeBack } from './shop'
 import { closePhoto, openPhoto } from './studio'
 
 placeIcons()
@@ -25,6 +26,8 @@ async function open(source: Blob | string, start?: Parameters<typeof openPhoto>[
   } finally {
     if (typeof source !== 'string') URL.revokeObjectURL(url)
   }
+  // The painting that is being ordered must stay the one that is on the easel.
+  if ($<HTMLDialogElement>('shop').open) return
   stop()
   go(() => {
     $('home').hidden = true
@@ -65,7 +68,7 @@ const pictureIn = (data: DataTransfer | null) =>
   [...(data?.files ?? [])].find((file) => file.type.startsWith('image/'))
 addEventListener('dragover', (event) => {
   event.preventDefault()
-  document.body.classList.add('dropping')
+  if (!$<HTMLDialogElement>('shop').open) document.body.classList.add('dropping')
 })
 addEventListener('dragleave', (event) => {
   if (!event.relatedTarget) document.body.classList.remove('dropping')
@@ -81,4 +84,4 @@ addEventListener('paste', (event) => {
   if (file) void open(file)
 })
 
-void play()
+void comeBack().then((left) => (left ? open(left.photo, left.mix) : play()))
