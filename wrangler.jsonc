@@ -8,7 +8,7 @@
   "observability": { "enabled": true },
   "r2_buckets": [{ "binding": "PRINTS", "bucket_name": "paintly-prints" }],
   "ratelimits": [
-    { "name": "UPLOADS", "namespace_id": "4101", "simple": { "limit": 6, "period": 60 } }
+    { "name": "UPLOADS", "namespace_id": "4101", "simple": { "limit": 30, "period": 60 } }
   ],
   // A copy of the site for trying orders out, with pretend money and pretend prints.
   "env": {
@@ -16,7 +16,7 @@
       "name": "paintly-test",
       "r2_buckets": [{ "binding": "PRINTS", "bucket_name": "paintly-prints-test" }],
       "ratelimits": [
-        { "name": "UPLOADS", "namespace_id": "4102", "simple": { "limit": 6, "period": 60 } }
+        { "name": "UPLOADS", "namespace_id": "4102", "simple": { "limit": 30, "period": 60 } }
       ]
     }
   }

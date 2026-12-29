@@ -831,7 +831,8 @@ input.contrast {
 
 /* ---------- ordering a print ---------- */
 
-#shop {
+#shop,
+#basket {
   width: 100vw;
   height: 100dvh;
   max-width: none;
@@ -843,7 +844,8 @@ input.contrast {
   background: var(--panel);
 }
 
-#shop[open] {
+#shop[open],
+#basket[open] {
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr) 360px;
   animation: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -856,6 +858,10 @@ input.contrast {
   min-width: 0;
   min-height: 0;
   overflow: clip;
+}
+
+#wall,
+.gallery {
   background:
     radial-gradient(60% 70% at 42% 22%, #fffdf8, #fffdf800),
     linear-gradient(#e9e2da, #d8cec3);
@@ -884,7 +890,7 @@ input.contrast {
 }
 
 /* A canvas stands off the wall, and paper lies flat against it. */
-#hung.canvas {
+.hung.canvas {
   box-shadow:
     inset 0 0 0 1px #0002,
     1px 1px 0 #cfc6bb,
@@ -896,14 +902,14 @@ input.contrast {
     22px 34px 50px #4a382a59;
 }
 
-#hung.paper {
+.hung.paper {
   box-shadow:
     0 0 1px #4a382a80,
     1px 2px 3px #4a382a40,
     3px 6px 14px #4a382a2e;
 }
 
-#order-form {
+.till {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -913,11 +919,155 @@ input.contrast {
   border-left: 1px solid var(--line);
 }
 
-#close-shop {
+.till .close {
   position: absolute;
   top: calc(14px + env(safe-area-inset-top));
   left: calc(14px + env(safe-area-inset-left));
   z-index: 1;
+}
+
+/* ---------- the basket and the order ---------- */
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 340px));
+  place-content: safe center;
+  gap: 44px 34px;
+  padding: 72px 40px 48px;
+  overflow-y: auto;
+}
+
+.hanging {
+  position: relative;
+  min-width: 0;
+}
+
+.hook {
+  display: grid;
+  grid-template-rows: 250px auto;
+  justify-items: center;
+  align-items: end;
+  gap: 20px;
+  width: 100%;
+}
+
+.hook .hung {
+  max-width: calc(var(--scale) * 100%);
+  max-height: calc(var(--scale) * 100%);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+button.hook:hover:not(:disabled) .hung {
+  transform: translateY(-3px);
+}
+
+.hook p {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.hanging .remove {
+  top: 2px;
+  right: 2px;
+  width: 32px;
+  height: 32px;
+}
+
+.hanging:hover .remove {
+  opacity: 1;
+}
+
+.hanging .remove:disabled {
+  opacity: 0;
+}
+
+#total {
+  text-align: center;
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.to-basket b {
+  font-variant-numeric: tabular-nums;
+}
+
+.raised.to-basket {
+  padding: 0 12px;
+}
+
+#home > .to-basket {
+  position: absolute;
+  top: calc(16px + env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+}
+
+a.raised {
+  color: inherit;
+  text-decoration: none;
+}
+
+a.raised.primary {
+  color: #fff;
+}
+
+#order-page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 18px;
+  padding: calc(28px + env(safe-area-inset-top)) 20px calc(36px + env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+#order-page > a:first-child img {
+  display: block;
+  height: 38px;
+}
+
+#order-page h2 {
+  margin: 14px 0 0;
+  font-size: clamp(38px, 7vw, 60px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+#order-page > p {
+  margin: 0;
+  max-width: 460px;
+  font-size: 17px;
+  color: var(--quiet);
+  text-wrap: balance;
+}
+
+#order-details {
+  width: min(100%, 900px);
+  margin: 14px 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--panel);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 30px 60px -30px #291a3766;
+}
+
+#order-details .gallery {
+  padding: 40px 28px 32px;
+}
+
+#order-details .row {
+  padding: 18px 24px;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
 }
 
 #sizes {
@@ -945,11 +1095,11 @@ input.contrast {
     0 4px 12px -2px #be385459;
 }
 
-#order-form button:disabled {
+.till button:disabled {
   cursor: default;
 }
 
-#order-form p {
+.till p {
   margin: -6px 0 0;
   text-align: center;
   font-size: 14px;
@@ -1075,6 +1225,24 @@ input.contrast {
   }
 }
 
+@media (max-width: 480px) {
+  /* The start screen also opens a photo, so this makes room for the basket. */
+  .has-basket #studio header [data-pick] {
+    display: none;
+  }
+
+  .has-basket #studio header,
+  .has-basket #studio header .row {
+    gap: 5px;
+  }
+}
+
+@media (min-width: 371px) and (max-width: 480px) {
+  .has-basket #to-shop svg {
+    display: none;
+  }
+}
+
 @media (max-width: 370px) {
   #studio header,
   #studio header .row {
@@ -1096,14 +1264,16 @@ input.contrast {
   #to-shop span {
     display: none;
   }
+
 }
 
 @media (max-width: 800px) and (orientation: portrait) {
-  #shop[open] {
+  #shop[open],
+  #basket[open] {
     grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
   }
 
-  #order-form {
+  .till {
     gap: 12px;
     padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
     border-left: 0;
@@ -1113,6 +1283,26 @@ input.contrast {
   #sizes button {
     padding: 11px 14px;
     font-size: 16px;
+  }
+
+  .gallery {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 30px 18px;
+    padding: 72px 18px 32px;
+  }
+
+  .hook {
+    grid-template-rows: 170px auto;
+    gap: 14px;
+  }
+
+  .hook p {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  #total {
+    font-size: 40px;
   }
 }
 

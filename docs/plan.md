@@ -94,9 +94,10 @@ People can make a style of their own. Sliders change the strokes and the colours
 and a style can be kept on the device and used on another photo.
 
 The painting is free, and it can be saved at A3 size and printed anywhere. A print
-on canvas or paper can also be ordered in the app. Stripe takes the payment, and
-Prodigi prints it and posts it in the UK. This is built, and it opens when the
-accounts are ready.
+on canvas or paper can also be ordered in the app. Prints go in a basket, where each
+one can still be changed. Stripe takes one payment, Prodigi prints everything and
+posts it in the UK, and the customer sees what they bought and an order number. This
+works with pretend payments, and the real shop is not open yet.
 
 Before real orders are taken, a print has to be ordered and looked at, the prices
 have to be agreed, and the site needs its own address, contact details and terms.
@@ -144,3 +145,6 @@ Accounts, saving to the cloud, sharing, and recipes for mixing particular paints
   payment could be taken without a print being ordered, so Stripe repeats the
   message until Prodigi has the order, and Prodigi never prints the same payment
   twice.
+- **There is a basket.** The concerns were that most people buy one painting, so a
+  basket could slow them down, and that it does not follow them to another device.
+  It opens as soon as a painting is added, with the button to pay beside it.

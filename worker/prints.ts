@@ -32,3 +32,27 @@ const MARKUP = 2
 
 /** The price in pence, rounded up to a whole pound. */
 export const priceFrom = (cost: number) => Math.ceil((cost * MARKUP) / 100) * 100
+
+/** The most paintings in one order. Stripe has room to remember a little more than this. */
+export const MOST = 10
+
+/** One painting in an order, with the names of its full-size file and its small picture. */
+export interface Line {
+  print: string
+  price: number
+  file: string
+  preview: string
+}
+
+export function printOf(id: string): Print {
+  const print = PRINTS.find((one) => one.id === id)
+  if (!print) throw new Error(`There is no print called ${id}`)
+  return print
+}
+
+// Letters and digits that are easy to mix up, such as O and 0, are left out.
+const LETTERS = '23456789ABCDEFGHJKMNPQRSTVWXYZ'
+
+/** A short number that a customer can read out. It is kept by Stripe and by Prodigi. */
+export const orderNumber = () =>
+  `P-${[...crypto.getRandomValues(new Uint32Array(7))].map((n) => LETTERS[n % LETTERS.length]).join('')}`

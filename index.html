@@ -15,6 +15,7 @@
     <input id="camera" type="file" accept="image/*" capture="environment" hidden />
 
     <main id="home">
+      <button class="to-basket raised large" title="Basket" hidden><i data-icon="basket"></i><b></b></button>
       <h1><img src="/src/logo.svg" alt="Paintly" /></h1>
       <button id="sample" aria-label="Open this picture">
         <img id="sample-painting" alt="" />
@@ -37,6 +38,7 @@
           <button class="raised" data-pick="library" aria-label="New photo" title="New photo"><i data-icon="image"></i></button>
           <button id="save" title="Save" class="raised" popovertarget="save-menu"><i data-icon="download"></i><span>Save</span></button>
           <button id="to-shop" title="Order a print" class="raised primary" hidden><i data-icon="frame"></i><span>Print</span></button>
+          <button class="to-basket raised" title="Basket" hidden><i data-icon="basket"></i><b></b></button>
         </div>
       </header>
 
@@ -88,19 +90,41 @@
 
     <dialog id="shop" aria-label="Order a print">
       <div id="wall">
-        <div id="hung"><canvas id="proof"></canvas></div>
+        <div id="hung" class="hung"><canvas id="proof"></canvas></div>
       </div>
-      <form id="order-form" method="dialog">
-        <button id="close-shop" class="raised round" aria-label="Back to the painting"><i data-icon="remove"></i></button>
+      <form class="till" method="dialog">
+        <button class="close raised round" aria-label="Back to the painting"><i data-icon="remove"></i></button>
         <div id="kinds" class="segments" role="group" aria-label="Material">
           <button type="button" data-kind="canvas">Canvas</button>
           <button type="button" data-kind="paper">Paper</button>
         </div>
         <div id="sizes" role="group" aria-label="Size"></div>
-        <button id="pay" type="button" class="raised primary large"><span></span></button>
+        <button id="add" type="button" class="raised primary large"></button>
         <p>Delivery in the UK is included.</p>
       </form>
     </dialog>
+
+    <dialog id="basket" aria-label="Basket">
+      <div id="hangings" class="gallery"></div>
+      <form method="dialog" class="till">
+        <button class="close raised round" aria-label="Back"><i data-icon="remove"></i></button>
+        <output id="total" aria-label="Total"></output>
+        <p>Delivery in the UK is included.</p>
+        <button id="pay" type="button" class="raised primary large"><span></span></button>
+        <button type="button" class="raised large" data-pick="library"><i data-icon="image"></i>Add another photo</button>
+      </form>
+    </dialog>
+
+    <main id="order-page" hidden>
+      <a href="/" aria-label="Paintly"><img src="/src/logo.svg" alt="" /></a>
+      <h2 id="thanks" role="status">Finding your order…</h2>
+      <p id="order-next"></p>
+      <div id="order-details" hidden>
+        <div id="order-hangings" class="gallery"></div>
+        <div class="row spread"><strong id="order-number"></strong><strong id="order-total"></strong></div>
+      </div>
+      <a href="/" class="raised primary large">Paint another photo</a>
+    </main>
 
     <div id="toast" role="status" popover="manual"></div>
     <script type="module" src="/src/main.ts"></script>
