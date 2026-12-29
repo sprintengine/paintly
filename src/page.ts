@@ -23,7 +23,9 @@ export function toast(message: string, link?: { text: string; href: string }) {
     a.textContent = link.text
     box.append(a)
   }
-  box.hidden = false
+  // It is shown afresh each time, so that it is always in front of an open dialog.
+  box.hidePopover()
+  box.showPopover()
   clearTimeout(hiding)
-  hiding = setTimeout(() => (box.hidden = true), link ? 12_000 : 5_000)
+  hiding = setTimeout(() => box.hidePopover(), link ? 12_000 : 5_000)
 }

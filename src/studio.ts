@@ -9,7 +9,7 @@ import type { Look, Size, Style } from './painting'
 
 type Mode = 'painting' | 'guide'
 
-interface Mix {
+export interface Mix {
   style: Style
   look: Look
 }
@@ -101,6 +101,14 @@ export function closePhoto() {
   stopPrint = undefined
   renderSave()
 }
+
+/** What is on the easel now: the photo, how it is painted, and the picture on the screen. */
+export const easel = () => ({
+  guide,
+  mix: { style: mix.style, look: { ...mix.look } },
+  painted: shown !== undefined,
+  canvas,
+})
 
 // ---------- the picture ----------
 
@@ -447,7 +455,7 @@ function savePainting(print: boolean) {
           setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
           stopPrint = undefined
           renderSave()
-          if (print) toast('Saved, and ready to print.', { text: 'Order a print', href: PRODIGI })
+          if (print && $('to-shop').hidden) toast('Saved, and ready to print.', { text: 'Order a print', href: PRODIGI })
           else toast('Saved.')
         },
         'image/jpeg',

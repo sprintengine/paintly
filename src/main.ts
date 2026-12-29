@@ -2,6 +2,7 @@ import '@fontsource-variable/figtree'
 import { play, shownSample, stop } from './home'
 import { placeIcons } from './icons'
 import { $, all, toast } from './page'
+import { comeBack } from './shop'
 import { closePhoto, openPhoto } from './studio'
 
 placeIcons()
@@ -81,4 +82,4 @@ addEventListener('paste', (event) => {
   if (file) void open(file)
 })
 
-void play()
+void comeBack().then((left) => (left ? open(left.photo, left.mix) : play()))

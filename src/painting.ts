@@ -63,6 +63,15 @@ export function fit(width: number, height: number, side: number): Size {
   }
 }
 
+/** The part of a picture that fits a shape, given as its short side over its long side. */
+export function crop(picture: Picture, shape: number, at = 0.5) {
+  const { width: w, height: h } = picture
+  const wanted = w >= h ? 1 / shape : shape
+  const width = Math.min(w, Math.round(h * wanted))
+  const height = Math.min(h, Math.round(w / wanted))
+  return { x: Math.round((w - width) * at), y: Math.round((h - height) * at), width, height }
+}
+
 export const printSize = (width: number, height: number) => fit(width, height, PRINT_SIDE)
 
 export function paint(
