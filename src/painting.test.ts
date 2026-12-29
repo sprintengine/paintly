@@ -95,7 +95,7 @@ test('bare paper stays white when the colours are cooled', () => {
 
 test.each(styles)('%s can be painted at both ends of every slider', (style) => {
   // The washes of a watercolour only change size on a picture that has room for them.
-  const [w, h] = style === 'watercolour' ? [300, 200] : [120, 80]
+  const [w, h] = style === 'watercolour' ? [400, 260] : [120, 80]
   const guide = halves(w, h)
   // Dark dots give the brushes something to follow or to miss.
   for (let y = 4; y < h; y += 9) {
