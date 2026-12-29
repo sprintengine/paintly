@@ -1,10 +1,11 @@
 import {
   ArrowDownUp, Blend, BookmarkPlus, Brush, Camera, Contrast, createElement, Dices, Download, Droplets, Frame,
-  ImagePlus, Layers, Minus, Mountain, Paintbrush, Palette, Plus, Printer, RotateCcw, Share,
+  ImagePlus, Layers, Minus, Mountain, Paintbrush, Palette, Plus, Printer, RotateCcw, Share, ShoppingBasket,
   SlidersHorizontal, SquareSplitHorizontal, Sun, Thermometer, Wind, X,
 } from 'lucide'
 
 const icons = {
+  basket: ShoppingBasket,
   body: Mountain,
   brush: Brush,
   camera: Camera,
@@ -25,7 +26,7 @@ const icons = {
   printer: Printer,
   remove: X,
   reset: RotateCcw,
-  share: Share,
+  share: Share, ShoppingBasket,
   sliders: SlidersHorizontal,
   stroke: Paintbrush,
   vibrancy: Droplets,

@@ -17,10 +17,14 @@ The [plan](docs/plan.md) covers what comes next.
 
 ## Selling prints
 
-"Print" orders the painting on canvas or paper. The app paints the print and
-uploads it, Stripe takes the payment, and Prodigi prints it and posts it. The
-worker in `worker/` does this, and it has no database: Stripe remembers the
-order, and the painting waits in a Cloudflare R2 bucket.
+"Print" puts the painting in a basket, on canvas or paper. The basket stays on the
+device. The app paints each print at full size and uploads it in the background.
+Stripe takes one payment for the whole basket, and Prodigi prints the paintings and
+posts them. The customer then sees what they bought and an order number.
+
+The worker in `worker/` does this, and it has no database. Stripe remembers what is
+in the order, and the paintings wait in a Cloudflare R2 bucket. The order number is
+on the payment in Stripe and on the order in Prodigi, so it can be looked up in both.
 
 A print costs twice what Prodigi charges with delivery and tax, rounded up to a
 whole pound. The markup and the list of prints are in `worker/prints.ts`.

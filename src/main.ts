@@ -1,9 +1,13 @@
 import '@fontsource-variable/figtree'
+import { onEdit, openShop, showBasket } from './basket'
+import type { Item } from './basket'
 import { play, shownSample, stop } from './home'
 import { placeIcons } from './icons'
+import { showOrder } from './order'
 import { $, all, toast } from './page'
-import { comeBack } from './shop'
+import { change } from './shop'
 import { closePhoto, openPhoto } from './studio'
+import type { Mix } from './studio'
 
 placeIcons()
 
@@ -14,7 +18,9 @@ function go(change: () => void) {
   } else change()
 }
 
-async function open(source: Blob | string, start?: Parameters<typeof openPhoto>[1]) {
+const isOrdering = () => $<HTMLDialogElement>('shop').open || $<HTMLButtonElement>('pay').disabled
+
+async function open(source: Blob | string, start?: Mix, item?: Item) {
   const url = typeof source === 'string' ? source : URL.createObjectURL(source)
   const image = new Image()
   image.src = url
@@ -27,12 +33,14 @@ async function open(source: Blob | string, start?: Parameters<typeof openPhoto>[
     if (typeof source !== 'string') URL.revokeObjectURL(url)
   }
   // The painting that is being ordered must stay the one that is on the easel.
-  if ($<HTMLDialogElement>('shop').open) return
+  if (isOrdering()) return
+  $<HTMLDialogElement>('basket').close()
   stop()
   go(() => {
-    $('home').hidden = true
+    $('home').hidden = $('order-page').hidden = true
     $('studio').hidden = false
     openPhoto(image, start)
+    change(item)
   })
 }
 
@@ -68,7 +76,7 @@ const pictureIn = (data: DataTransfer | null) =>
   [...(data?.files ?? [])].find((file) => file.type.startsWith('image/'))
 addEventListener('dragover', (event) => {
   event.preventDefault()
-  if (!$<HTMLDialogElement>('shop').open) document.body.classList.add('dropping')
+  if (!isOrdering()) document.body.classList.add('dropping')
 })
 addEventListener('dragleave', (event) => {
   if (!event.relatedTarget) document.body.classList.remove('dropping')
@@ -84,4 +92,20 @@ addEventListener('paste', (event) => {
   if (file) void open(file)
 })
 
-void comeBack().then((left) => (left ? open(left.photo, left.mix) : play()))
+onEdit((item) => void open(item.photo, item.mix, item))
+
+const query = new URLSearchParams(location.search)
+const session = query.get('ordered')
+const ready = openShop()
+if (session) {
+  $('home').hidden = true
+  $('order-page').hidden = false
+  void showOrder(session)
+} else {
+  void play()
+  // Someone who did not pay after all comes back to their basket.
+  if (query.has('basket')) {
+    history.replaceState(null, '', location.pathname)
+    void ready.then(showBasket)
+  }
+}

@@ -1,11 +1,14 @@
 import type { Env } from './index'
+import { MOST, printOf } from './prints'
+import type { Line } from './prints'
 import type { Address } from './prodigi'
 
 export interface Session {
   id: string
   url?: string
   payment_status: string
-  metadata?: { print?: string; file?: string }
+  amount_total?: number
+  metadata?: Record<string, string>
   customer_details?: { email?: string }
   collected_information?: { shipping_details?: { name: string; address: Omit<Address, 'name'> } }
   shipping_details?: { name: string; address: Omit<Address, 'name'> }
@@ -22,22 +25,52 @@ async function call(env: Env, path: string, form?: Record<string, string>): Prom
   return JSON.parse(text)
 }
 
-export const checkout = (
-  env: Env,
-  order: { name: string; price: number; print: string; file: string; site: string },
-) =>
-  call(env, 'checkout/sessions', {
+/** Stripe remembers what is in the order, so there is no database. */
+const pack = ({ print, price, file, preview }: Line) => [print, price, file, preview].join(' ')
+
+export const linesOf = ({ metadata = {} }: Session): Line[] =>
+  Array.from({ length: MOST }, (_, i) => metadata[`item${i}`])
+    .filter((line) => line !== undefined)
+    .map((line) => {
+      const [print, price, file, preview] = line.split(' ')
+      return { print, price: Number(price), file, preview }
+    })
+
+export const addressOf = (session: Session) =>
+  session.collected_information?.shipping_details ?? session.shipping_details
+
+export function checkout(env: Env, lines: Line[], number: string, site: string) {
+  const form: Record<string, string> = {
     mode: 'payment',
-    'line_items[0][quantity]': '1',
-    'line_items[0][price_data][currency]': 'gbp',
-    'line_items[0][price_data][unit_amount]': String(order.price),
-    'line_items[0][price_data][product_data][name]': order.name,
     'shipping_address_collection[allowed_countries][0]': 'GB',
-    success_url: `${order.site}/?ordered={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${order.site}/?order=cancelled`,
-    'metadata[print]': order.print,
-    'metadata[file]': order.file,
+    success_url: `${site}/?ordered={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${site}/?basket`,
+    client_reference_id: number,
+    'metadata[order]': number,
+    'payment_intent_data[description]': `Paintly order ${number}`,
+    'payment_intent_data[metadata][order]': number,
+    // The price stays the one that the basket showed, wherever the customer is.
+    'adaptive_pricing[enabled]': 'false',
+    'branding_settings[display_name]': 'Paintly',
+    'branding_settings[icon][type]': 'url',
+    'branding_settings[icon][url]': `${site}/icon-512.png`,
+    'branding_settings[background_color]': '#fdf9f5',
+    'branding_settings[button_color]': '#be3854',
+    'branding_settings[border_style]': 'rounded',
+  }
+  lines.forEach((line, i) => {
+    const { kind, inches } = printOf(line.print)
+    const size = inches.map((side) => Math.round(side * 2.54)).join(' × ')
+    const item = `line_items[${i}]`
+    form[`${item}[quantity]`] = '1'
+    form[`${item}[price_data][currency]`] = 'gbp'
+    form[`${item}[price_data][unit_amount]`] = String(line.price)
+    form[`${item}[price_data][product_data][name]`] = `Your painting on ${kind}, ${size} cm`
+    form[`${item}[price_data][product_data][images][0]`] = `${site}/api/files/${line.preview}`
+    form[`metadata[item${i}]`] = pack(line)
   })
+  return call(env, 'checkout/sessions', form)
+}
 
 export const findSession = (env: Env, id: string) =>
   call(env, `checkout/sessions/${encodeURIComponent(id)}`)

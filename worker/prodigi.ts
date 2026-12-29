@@ -72,18 +72,18 @@ export function pricedPrints(env: Env): Promise<Priced[]> {
 
 export const forgetPrices = () => void (known = undefined)
 
-/** Orders a print. The reference makes sure that one payment is only ever printed once. */
-export async function orderPrint(
+/** Orders the prints. The payment makes sure that they are only ever printed once. */
+export async function orderPrints(
   env: Env,
-  print: Print,
-  image: string,
+  prints: { print: Print; image: string }[],
   to: Address,
   email: string | undefined,
-  reference: string,
+  number: string,
+  payment: string,
 ) {
   const { outcome, order } = await call(env, 'orders', {
-    merchantReference: reference.slice(-24),
-    idempotencyKey: reference,
+    merchantReference: number,
+    idempotencyKey: payment,
     shippingMethod: 'Budget',
     recipient: {
       name: to.name,
@@ -97,15 +97,13 @@ export async function orderPrint(
         stateOrCounty: to.state || undefined,
       },
     },
-    items: [
-      {
-        sku: print.sku,
-        copies: 1,
-        sizing: 'fillPrintArea',
-        attributes: print.attributes,
-        assets: [{ printArea: 'default', url: image }],
-      },
-    ],
+    items: prints.map(({ print, image }) => ({
+      sku: print.sku,
+      copies: 1,
+      sizing: 'fillPrintArea',
+      attributes: print.attributes,
+      assets: [{ printArea: 'default', url: image }],
+    })),
   })
   const result = String(outcome).toLowerCase()
   if (!['created', 'createdwithissues', 'onhold', 'alreadyexists'].includes(result)) {
