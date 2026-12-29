@@ -242,6 +242,11 @@ h1 img {
   touch-action: pan-y;
 }
 
+#home .row {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
 #sample:hover {
   transform: scale(1.012);
 }
@@ -381,6 +386,7 @@ h1 img {
 
 #stage {
   grid-area: stage;
+  overflow: clip;
   position: relative;
   display: grid;
   place-items: center;

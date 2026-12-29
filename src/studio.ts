@@ -302,6 +302,10 @@ const SLIDERS: { group: 'strokes' | 'colour'; key: keyof Look; name: string; ico
 
 let pausing: number | undefined
 let drawing = 0
+let dragging = false
+for (const end of ['pointerup', 'pointercancel', 'keydown']) {
+  addEventListener(end, () => (dragging = false), true)
+}
 
 const inputs = SLIDERS.map(({ group, key, name, icon: glyph }) => {
   const label = document.createElement('label')
@@ -310,10 +314,11 @@ const inputs = SLIDERS.map(({ group, key, name, icon: glyph }) => {
   input.min = '0'
   input.max = '100'
   input.className = key
+  input.onpointerdown = () => (dragging = true)
   input.oninput = () => {
     let value = Number(input.value)
-    // The middle is easy to find again.
-    if (Math.abs(value - 50) < 3) value = 50
+    // The middle is easy to find again when dragging. The arrow keys step past it.
+    if (dragging && Math.abs(value - 50) < 3) value = 50
     mix.look[key] = value
     renderControls()
     if (group === 'colour') {

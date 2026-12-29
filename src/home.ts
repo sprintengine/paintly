@@ -45,6 +45,8 @@ const bristles = Array.from({ length: BRISTLES }, (_, i) => ({
 
 let current = -1
 let round = 0
+/** Whether the painting behind the photo is the one that belongs to it. */
+let ready = false
 
 const load = async (src: string) => {
   const image = new Image()
@@ -113,12 +115,14 @@ export async function play() {
     const [photo, painted] = await Promise.all([load(SAMPLES[next].photo), load(SAMPLES[next].painting)])
     if (mine !== round) return
     current = next
+    ready = false
     ctx.globalCompositeOperation = 'source-over'
     ctx.drawImage(photo, 0, 0, W, H)
     canvas.className = 'shown'
     await wait(700)
     if (mine !== round) return
     painting.src = painted.src
+    ready = true
     if (still.matches) {
       ctx.clearRect(W / 2, 0, W / 2, H)
       return
@@ -143,7 +147,7 @@ $('sample').onpointermove = (event) => {
     ((event.clientX - box.left) / box.width) * W,
     ((event.clientY - box.top) / box.height) * H,
   ]
-  if (from) brush(from[0], from[1], to[0], to[1], 130)
+  if (from && ready) brush(from[0], from[1], to[0], to[1], 130)
   from = to
 }
 $('sample').onpointerleave = () => (from = undefined)
